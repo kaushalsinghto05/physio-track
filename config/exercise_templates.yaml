@@ -1,0 +1,235 @@
+# Exercise Templates Configuration
+# This file defines the parameters for each exercise type.
+# To add a new exercise, add a new entry following this structure.
+
+squat:
+  display_name: "Squat"
+  description: "Lower body exercise targeting quadriceps, glutes, and hamstrings"
+  category: "lower_body"
+  difficulty: "beginner"
+  muscle_groups: "quadriceps, glutes, hamstrings"
+  instructions: "Stand with feet shoulder-width apart. Lower your body by bending knees and hips, keeping back straight. Return to standing position."
+  tips: "Keep weight in heels, chest up, and knees tracking over toes."
+  # Joint triplets for left and right sides (MediaPipe landmark indices)
+  left_joints: [23, 25, 27]  # left_hip, left_knee, left_ankle
+  right_joints: [24, 26, 28]  # right_hip, right_knee, right_ankle
+  up_angle_threshold: 160
+  down_angle_threshold: 100
+  hysteresis: 5
+  asymmetry_threshold: 10
+  default_target_reps: 15
+  torso_left_joints: [11, 23]
+  torso_right_joints: [12, 24]
+  max_torso_lean: 30
+
+shoulder_raise:
+  display_name: "Shoulder Raise"
+  description: "Upper body exercise for shoulder stability and strength"
+  category: "upper_body"
+  difficulty: "beginner"
+  muscle_groups: "shoulders, deltoids"
+  instructions: "Stand with arms at sides. Raise arms to shoulder height, then lower back down."
+  tips: "Keep arms straight and core engaged throughout."
+  left_joints: [11, 13, 15]
+  right_joints: [12, 14, 16]
+  up_angle_threshold: 170
+  down_angle_threshold: 90
+  hysteresis: 5
+  asymmetry_threshold: 15
+  default_target_reps: 12
+  elevation_threshold: 50
+
+leg_lift:
+  display_name: "Leg Lift"
+  description: "Core and hip flexor exercise"
+  category: "core"
+  difficulty: "intermediate"
+  muscle_groups: "hip flexors, core, abdominals"
+  instructions: "Lie on back with legs extended. Lift one leg at a time while keeping knee straight."
+  tips: "Keep lower back pressed into floor and move slowly."
+  left_joints: [11, 23, 25]
+  right_joints: [12, 24, 26]
+  up_angle_threshold: 170
+  down_angle_threshold: 110
+  hysteresis: 5
+  asymmetry_threshold: 12
+  default_target_reps: 10
+  min_lift_height: 80
+  max_knee_flexion: 160
+
+lunge:
+  display_name: "Lunge"
+  description: "Single-leg lower body exercise for balance and strength"
+  category: "lower_body"
+  difficulty: "intermediate"
+  muscle_groups: "quadriceps, glutes, hamstrings, calves"
+  instructions: "Step forward with one leg, lowering hips until both knees are bent at 90 degrees. Return to standing."
+  tips: "Keep front knee above ankle, back knee pointing toward floor."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 165
+  down_angle_threshold: 95
+  hysteresis: 5
+  asymmetry_threshold: 15
+  default_target_reps: 10
+
+pushup:
+  display_name: "Push-up"
+  description: "Upper body exercise for chest, shoulders, and triceps"
+  category: "upper_body"
+  difficulty: "intermediate"
+  muscle_groups: "chest, shoulders, triceps, core"
+  instructions: "Start in plank position. Lower body until chest nearly touches floor, then push back up."
+  tips: "Keep body in straight line, engage core, elbows at 45 degrees."
+  left_joints: [11, 13, 15]
+  right_joints: [12, 14, 16]
+  up_angle_threshold: 170
+  down_angle_threshold: 90
+  hysteresis: 5
+  asymmetry_threshold: 12
+  default_target_reps: 10
+
+plank:
+  display_name: "Plank"
+  description: "Isometric core exercise for stability"
+  category: "core"
+  difficulty: "beginner"
+  muscle_groups: "core, abdominals, shoulders, back"
+  instructions: "Hold push-up position with body straight from head to heels."
+  tips: "Engage core, squeeze glutes, keep breathing steadily."
+  left_joints: [11, 23, 25]
+  right_joints: [12, 24, 26]
+  up_angle_threshold: 175
+  down_angle_threshold: 165
+  hysteresis: 3
+  asymmetry_threshold: 8
+  default_target_reps: 30  # Seconds instead of reps
+
+bicep_curl:
+  display_name: "Bicep Curl"
+  description: "Arm isolation exercise for biceps"
+  category: "upper_body"
+  difficulty: "beginner"
+  muscle_groups: "biceps, forearms"
+  instructions: "Hold weights at sides, curl them toward shoulders, then lower back down."
+  tips: "Keep elbows stationary, control the movement both up and down."
+  left_joints: [11, 13, 15]
+  right_joints: [12, 14, 16]
+  up_angle_threshold: 170
+  down_angle_threshold: 40
+  hysteresis: 5
+  asymmetry_threshold: 10
+  default_target_reps: 15
+
+tricep_dip:
+  display_name: "Tricep Dip"
+  description: "Upper body exercise for triceps and shoulders"
+  category: "upper_body"
+  difficulty: "intermediate"
+  muscle_groups: "triceps, shoulders, chest"
+  instructions: "Use chair or bench. Lower body by bending elbows, then push back up."
+  tips: "Keep elbows close to body, shoulders away from ears."
+  left_joints: [11, 13, 15]
+  right_joints: [12, 14, 16]
+  up_angle_threshold: 170
+  down_angle_threshold: 90
+  hysteresis: 5
+  asymmetry_threshold: 12
+  default_target_reps: 12
+
+jumping_jack:
+  display_name: "Jumping Jack"
+  description: "Full-body cardio exercise"
+  category: "cardio"
+  difficulty: "beginner"
+  muscle_groups: "full body, cardiovascular"
+  instructions: "Start with feet together, arms at sides. Jump to spread feet and raise arms overhead. Jump back."
+  tips: "Land softly on balls of feet, maintain rhythm."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 160
+  down_angle_threshold: 120
+  hysteresis: 5
+  asymmetry_threshold: 15
+  default_target_reps: 20
+
+wall_sit:
+  display_name: "Wall Sit"
+  description: "Isometric leg exercise for endurance"
+  category: "lower_body"
+  difficulty: "intermediate"
+  muscle_groups: "quadriceps, glutes"
+  instructions: "Sit with back against wall, knees at 90 degrees. Hold position."
+  tips: "Keep knees above ankles, back flat against wall."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 95
+  down_angle_threshold: 85
+  hysteresis: 3
+  asymmetry_threshold: 10
+  default_target_reps: 45  # Seconds
+
+side_lunge:
+  display_name: "Side Lunge"
+  description: "Lateral movement exercise for inner and outer thighs"
+  category: "lower_body"
+  difficulty: "intermediate"
+  muscle_groups: "adductors, abductors, glutes, quadriceps"
+  instructions: "Step to side, bending one knee while keeping other leg straight. Push back to center."
+  tips: "Keep toes forward, weight in heel of bent leg."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 165
+  down_angle_threshold: 100
+  hysteresis: 5
+  asymmetry_threshold: 15
+  default_target_reps: 10
+
+arm_circle:
+  display_name: "Arm Circle"
+  description: "Shoulder mobility and warm-up exercise"
+  category: "upper_body"
+  difficulty: "beginner"
+  muscle_groups: "shoulders, deltoids"
+  instructions: "Extend arms to sides and make circular motions. Switch directions."
+  tips: "Keep arms straight, controlled movements, engage core."
+  left_joints: [11, 13, 15]
+  right_joints: [12, 14, 16]
+  up_angle_threshold: 175
+  down_angle_threshold: 120
+  hysteresis: 5
+  asymmetry_threshold: 10
+  default_target_reps: 20
+
+high_knees:
+  display_name: "High Knees"
+  description: "Cardio exercise for leg strength and coordination"
+  category: "cardio"
+  difficulty: "intermediate"
+  muscle_groups: "quadriceps, hip flexors, cardiovascular"
+  instructions: "Run in place, bringing knees up to hip height with each step."
+  tips: "Land on balls of feet, pump arms, maintain quick pace."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 160
+  down_angle_threshold: 110
+  hysteresis: 5
+  asymmetry_threshold: 12
+  default_target_reps: 30
+
+butt_bridge:
+  display_name: "Glute Bridge"
+  description: "Posterior chain exercise for glutes and hamstrings"
+  category: "lower_body"
+  difficulty: "beginner"
+  muscle_groups: "glutes, hamstrings, lower back"
+  instructions: "Lie on back with knees bent. Lift hips toward ceiling, squeezing glutes. Lower back down."
+  tips: "Keep core engaged, avoid arching lower back."
+  left_joints: [23, 25, 27]
+  right_joints: [24, 26, 28]
+  up_angle_threshold: 175
+  down_angle_threshold: 150
+  hysteresis: 5
+  asymmetry_threshold: 10
+  default_target_reps: 15
+

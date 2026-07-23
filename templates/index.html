@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhysioTrack - At-Home Physiotherapy Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>PhysioTrack</h1>
+            <p class="subtitle">Your Personal Physiotherapy Assistant</p>
+            <nav class="nav">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('auth.profile') }}">Profile</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> This tool is a home-exercise aid and does not replace professional medical assessment. 
+            Patients should follow their physiotherapist's guidance and report the session summary to them.
+        </div>
+
+        <!-- Exercise Selection -->
+        <div id="exerciseSelector" class="exercise-selector">
+            <h2>Start Your Session</h2>
+            
+            <div class="form-group">
+                <label for="exerciseSelect">Select Exercise</label>
+                <select id="exerciseSelect">
+                    {% for exercise_id, exercise_config in exercises.items() %}
+                    <option value="{{ exercise_id }}" 
+                            data-difficulty="{{ exercise_config.get('difficulty', 'beginner') }}"
+                            data-category="{{ exercise_config.get('category', 'other') }}">
+                        {{ exercise_config.display_name }}
+                        {% if exercise_config.get('difficulty') %}
+                            <span class="difficulty-badge difficulty-{{ exercise_config.get('difficulty') }}">
+                                {{ exercise_config.get('difficulty')|title }}
+                            </span>
+                        {% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="targetReps">Target Reps</label>
+                <input type="number" id="targetReps" value="15" min="1" max="100">
+            </div>
+            
+            <button id="startBtn" class="btn btn-primary btn-block">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Start Session
+            </button>
+        </div>
+
+        <!-- Video Container -->
+        <div id="videoContainer" class="video-container hidden">
+            <div class="video-wrapper">
+                <img id="videoFeed" alt="Video Feed">
+                <canvas id="overlayCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div id="statusBanner" class="status-banner info hidden">
+            <div class="status-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+            </div>
+            <div class="status-text">Ready to start</div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div id="statsPanel" class="stats-panel hidden">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="repCounter">0</div>
+                    <div class="stat-label">Reps Completed</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="symmetryDisplay">0.0°</div>
+                    <div class="stat-label">Symmetry Delta</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div id="controls" class="controls hidden">
+            <button id="stopBtn" class="btn btn-danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                </svg>
+                End Session
+            </button>
+            
+            <div class="toggle-switch">
+                <input type="checkbox" id="voiceToggle" checked>
+                <label for="voiceToggle">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-label">Voice Feedback</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Warnings Panel -->
+        <div id="warningsPanel" class="warnings-panel hidden">
+            <h3>Form Feedback</h3>
+            <div id="warningsContainer">
+                <p class="text-secondary">No form issues detected</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

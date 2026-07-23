@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Library - PhysioTrack AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="component-library">
+        <header class="library-header">
+            <h1>Component Library</h1>
+            <p>UI components for PhysioTrack AI</p>
+        </header>
+
+        <!-- Buttons -->
+        <section class="component-section">
+            <h2>Buttons</h2>
+            <div class="component-preview">
+                <h3>Primary Buttons</h3>
+                <div class="button-group">
+                    <button class="btn btn-primary">Primary</button>
+                    <button class="btn btn-primary btn-lg">Large</button>
+                    <button class="btn btn-primary btn-sm">Small</button>
+                </div>
+
+                <h3>Secondary Buttons</h3>
+                <div class="button-group">
+                    <button class="btn btn-secondary">Secondary</button>
+                    <button class="btn btn-secondary btn-lg">Large</button>
+                    <button class="btn btn-secondary btn-sm">Small</button>
+                </div>
+
+                <h3>Outline Buttons</h3>
+                <div class="button-group">
+                    <button class="btn btn-outline">Outline</button>
+                    <button class="btn btn-outline btn-lg">Large</button>
+                    <button class="btn btn-outline btn-sm">Small</button>
+                </div>
+
+                <h3>Ghost Buttons</h3>
+                <div class="button-group">
+                    <button class="btn btn-ghost">Ghost</button>
+                    <button class="btn btn-ghost btn-lg">Large</button>
+                    <button class="btn btn-ghost btn-sm">Small</button>
+                </div>
+
+                <h3>Icon Buttons</h3>
+                <div class="button-group">
+                    <button class="btn-icon" aria-label="Menu">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <button class="btn-icon" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cards -->
+        <section class="component-section">
+            <h2>Cards</h2>
+            <div class="component-preview">
+                <h3>Basic Card</h3>
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Card Title</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Card content goes here.</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-primary btn-sm">Action</button>
+                    </div>
+                </div>
+
+                <h3>Glass Card</h3>
+                <div class="glass-card" style="padding: var(--spacing-xl);">
+                    <h4>Glassmorphism Card</h4>
+                    <p>Card with glass effect and backdrop blur.</p>
+                </div>
+
+                <h3>Stat Card</h3>
+                <div class="stat-card glass-card" style="padding: var(--spacing-xl);">
+                    <div class="stat-value">1,234</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Form Elements -->
+        <section class="component-section">
+            <h2>Form Elements</h2>
+            <div class="component-preview">
+                <h3>Input Fields</h3>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" placeholder="Enter username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" placeholder="Enter email">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select</label>
+                    <select class="form-control">
+                        <option>Option 1</option>
+                        <option>Option 2</option>
+                        <option>Option 3</option>
+                    </select>
+                </div>
+
+                <h3>Toggle Switch</h3>
+                <div class="toggle-switch">
+                    <input type="checkbox" id="toggle1" class="toggle-input">
+                    <label for="toggle1" class="toggle-label">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Badges -->
+        <section class="component-section">
+            <h2>Badges</h2>
+            <div class="component-preview">
+                <div class="badge-group">
+                    <span class="badge badge-info">Info</span>
+                    <span class="badge badge-success">Success</span>
+                    <span class="badge badge-warning">Warning</span>
+                    <span class="badge badge-danger">Danger</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Indicators -->
+        <section class="component-section">
+            <h2>Progress Indicators</h2>
+            <div class="component-preview">
+                <h3>Progress Bar</h3>
+                <div class="progress-bar-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <h3>Progress Ring</h3>
+                <div class="progress-ring">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-light)" stroke-width="8"/>
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" stroke-width="8" 
+                                stroke-dasharray="314" stroke-dashoffset="78" 
+                                transform="rotate(-90 60 60)"/>
+                        <text x="60" y="65" text-anchor="middle" class="progress-text">75%</text>
+                    </svg>
+                </div>
+
+                <h3>Loading Skeleton</h3>
+                <div class="skeleton" style="width: 100%; height: 40px;"></div>
+                <div class="skeleton" style="width: 80%; height: 20px; margin-top: 10px;"></div>
+                <div class="skeleton" style="width: 60%; height: 20px; margin-top: 10px;"></div>
+            </div>
+        </section>
+
+        <!-- Feedback Cards -->
+        <section class="component-section">
+            <h2>Feedback Cards</h2>
+            <div class="component-preview">
+                <div class="feedback-card success">
+                    <div class="feedback-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                    <div class="feedback-text">Success message</div>
+                </div>
+
+                <div class="feedback-card warning">
+                    <div class="feedback-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="feedback-text">Warning message</div>
+                </div>
+
+                <div class="feedback-card error">
+                    <div class="feedback-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="feedback-text">Error message</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modals -->
+        <section class="component-section">
+            <h2>Modal</h2>
+            <div class="component-preview">
+                <button class="btn btn-primary" id="openModal">Open Modal</button>
+                
+                <div class="modal" id="demoModal">
+                    <div class="modal-content glass-card">
+                        <div class="modal-header">
+                            <h3>Modal Title</h3>
+                            <button class="btn-icon modal-close" id="closeModal">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Modal content goes here.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-ghost modal-close">Cancel</button>
+                            <button class="btn btn-primary">Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toasts -->
+        <section class="component-section">
+            <h2>Toasts</h2>
+            <div class="component-preview">
+                <button class="btn btn-primary" id="showToast">Show Toast</button>
+                
+                <div class="toast-container" id="toastContainer">
+                    <div class="toast success">
+                        <div class="toast-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div class="toast-content">
+                            <div class="toast-title">Success</div>
+                            <div class="toast-message">Operation completed successfully</div>
+                        </div>
+                        <button class="toast-close">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Empty States -->
+        <section class="component-section">
+            <h2>Empty States</h2>
+            <div class="component-preview">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3>No data available</h3>
+                    <p>Get started by creating your first session.</p>
+                    <button class="btn btn-primary">Create Session</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Animations -->
+        <section class="component-section">
+            <h2>Animations</h2>
+            <div class="component-preview">
+                <h3>Click to trigger animations</h3>
+                <div class="animation-group">
+                    <button class="btn btn-primary" onclick="this.classList.add('bounce')">
+                        Bounce
+                    </button>
+                    <button class="btn btn-secondary" onclick="this.classList.add('shake')">
+                        Shake
+                    </button>
+                    <button class="btn btn-outline" onclick="this.classList.add('pulse')">
+                        Pulse
+                    </button>
+                    <button class="btn btn-ghost" onclick="triggerConfetti()">
+                        Confetti
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <style>
+        .component-library {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-3xl) var(--spacing-xl);
+        }
+
+        .library-header {
+            text-align: center;
+            margin-bottom: var(--spacing-3xl);
+        }
+
+        .library-header h1 {
+            font-size: var(--font-size-5xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .library-header p {
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary);
+        }
+
+        .component-section {
+            margin-bottom: var(--spacing-3xl);
+        }
+
+        .component-section h2 {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--spacing-xl);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .component-preview h3 {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--spacing-md);
+            margin-top: var(--spacing-xl);
+        }
+
+        .component-preview h3:first-child {
+            margin-top: 0;
+        }
+
+        .button-group,
+        .badge-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .toggle-switch {
+            display: inline-block;
+        }
+
+        .toggle-input {
+            display: none;
+        }
+
+        .toggle-label {
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            position: relative;
+            transition: background var(--transition-base);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform var(--transition-base);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toggle-input:checked + .toggle-label {
+            background: var(--primary);
+        }
+
+        .toggle-input:checked + .toggle-label .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-semibold);
+        }
+
+        .badge.info {
+            background: var(--primary-100);
+            color: var(--primary-600);
+        }
+
+        .badge.success {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .badge.warning {
+            background: var(--warning-100);
+            color: var(--warning-600);
+        }
+
+        .badge.danger {
+            background: var(--danger-100);
+            color: var(--danger-600);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--teal-500));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow);
+        }
+
+        .progress-text {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-bold);
+            fill: var(--text-primary);
+        }
+
+        .progress-ring {
+            display: inline-block;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: var(--spacing-xl);
+            right: var(--spacing-xl);
+            z-index: var(--z-modal);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            border-left: 4px solid;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-color: var(--warning);
+        }
+
+        .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--danger);
+        }
+
+        .toast.warning .toast-icon {
+            color: var(--warning);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .toast-message {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: var(--spacing-xs);
+        }
+
+        .toast-close:hover {
+            color: var(--text-primary);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-3xl);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-2xl);
+        }
+
+        .empty-icon {
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .empty-state h3 {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .animation-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            padding: var(--spacing-xl);
+            border-top: 1px solid var(--border-light);
+        }
+    </style>
+
+    <script>
+        // Modal functionality
+        const modal = document.getElementById('demoModal');
+        const openModalBtn = document.getElementById('openModal');
+        const closeModalBtns = document.querySelectorAll('.modal-close');
+
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modal.classList.remove('active');
+            });
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Toast functionality
+        const showToastBtn = document.getElementById('showToast');
+        showToastBtn.addEventListener('click', () => {
+            alert('Toast notification would appear here');
+        });
+
+        // Confetti function
+        function triggerConfetti() {
+            const container = document.createElement('div');
+            container.className = 'confetti-container';
+            
+            for (let i = 0; i < 10; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                container.appendChild(confetti);
+            }
+            
+            document.body.appendChild(container);
+            
+            setTimeout(() => {
+                document.body.removeChild(container);
+            }, 3000);
+        }
+
+        // Remove animation classes after animation completes
+        document.querySelectorAll('.bounce, .shake, .pulse').forEach(btn => {
+            btn.addEventListener('animationend', () => {
+                btn.classList.remove('bounce', 'shake', 'pulse');
+            });
+        });
+    </script>
+</body>
+</html>

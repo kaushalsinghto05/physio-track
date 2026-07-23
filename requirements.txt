@@ -1,0 +1,26 @@
+# PhysioTrack Requirements - Vercel Deployment
+# Python 3.10+
+
+# Web framework
+Flask>=3.0.0
+flask-cors>=4.0.0
+
+# Database
+Flask-SQLAlchemy>=3.1.0
+Flask-Login>=0.6.0
+SQLAlchemy>=2.0.0
+
+# Authentication
+werkzeug>=3.0.0
+
+# Configuration
+PyYAML>=6.0
+
+# PDF generation
+weasyprint>=60.0
+
+# For serverless deployment (lightweight)
+numpy>=1.24.0
+
+# Note: OpenCV and MediaPipe are excluded for Vercel serverless deployment
+# Camera features will not work in serverless environment

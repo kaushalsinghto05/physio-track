@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhysioTrack - Session Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>PhysioTrack</h1>
+            <p class="subtitle">Session Report</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> This tool is a home-exercise aid and does not replace professional medical assessment. 
+            Patients should follow their physiotherapist's guidance and report the session summary to them.
+        </div>
+
+        <div class="report-container">
+            <div class="report-header">
+                <h2>{{ exercise_name }} Session Report</h2>
+                <p>Date: {{ session_date }}</p>
+            </div>
+
+            <!-- Summary -->
+            <div class="report-summary">
+                <h3>Session Summary</h3>
+                <p>{{ summary_text }}</p>
+            </div>
+
+            <!-- Statistics -->
+            <div class="report-section">
+                <h3>Session Statistics</h3>
+                <table class="report-table">
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Exercise</td>
+                        <td>{{ exercise_name }}</td>
+                    </tr>
+                    <tr>
+                        <td>Target Reps</td>
+                        <td>{{ target_reps }}</td>
+                    </tr>
+                    <tr>
+                        <td>Completed Reps</td>
+                        <td>{{ total_reps }}</td>
+                    </tr>
+                    <tr>
+                        <td>Completion Rate</td>
+                        <td>{{ "%.1f"|format(completion_percentage) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Duration</td>
+                        <td>{{ "%.1f"|format(duration_minutes) }} minutes</td>
+                    </tr>
+                    <tr>
+                        <td>Average Symmetry Delta</td>
+                        <td>{{ "%.1f"|format(average_symmetry_delta) }}°</td>
+                    </tr>
+                    <tr>
+                        <td>Maximum Symmetry Delta</td>
+                        <td>{{ "%.1f"|format(max_symmetry_delta) }}°</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Form Issues -->
+            {% if form_warnings %}
+            <div class="report-section">
+                <h3>Form Issues Detected</h3>
+                <table class="report-table">
+                    <tr>
+                        <th>Time</th>
+                        <th>Issue</th>
+                        <th>Severity</th>
+                    </tr>
+                    {% for warning in form_warnings %}
+                    <tr>
+                        <td>{{ "%.0f"|format(warning.timestamp - rep_data[0].timestamp if rep_data else 0) }}s</td>
+                        <td>{{ warning.warning }}</td>
+                        <td>{{ warning.severity }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- Warning Summary -->
+            <div class="report-section">
+                <h3>Warning Summary</h3>
+                <table class="report-table">
+                    <tr>
+                        <th>Severity</th>
+                        <th>Count</th>
+                    </tr>
+                    <tr>
+                        <td>Minor</td>
+                        <td>{{ warning_counts.minor }}</td>
+                    </tr>
+                    <tr>
+                        <td>Moderate</td>
+                        <td>{{ warning_counts.moderate }}</td>
+                    </tr>
+                    <tr>
+                        <td>Severe</td>
+                        <td>{{ warning_counts.severe }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Rep-by-Rep Breakdown -->
+            {% if rep_data %}
+            <div class="report-section">
+                <h3>Rep-by-Rep Breakdown</h3>
+                <table class="report-table">
+                    <tr>
+                        <th>Rep #</th>
+                        <th>Symmetry Delta</th>
+                        <th>Warnings</th>
+                    </tr>
+                    {% for rep in rep_data %}
+                    <tr>
+                        <td>{{ rep.rep_num }}</td>
+                        <td>{{ "%.1f"|format(rep.symmetry_delta) }}°</td>
+                        <td>{{ rep.warnings | join(', ') if rep.warnings else 'None' }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- Download Buttons -->
+            <div class="download-buttons">
+                <a href="/download/json" class="btn btn-primary">Download JSON</a>
+                <a href="/download/pdf" class="btn btn-success">Download PDF</a>
+                <a href="/" class="btn btn-primary">New Session</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

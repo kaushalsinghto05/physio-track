@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Report - PhysioTrack AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="report-container">
+        <!-- Report Header -->
+        <header class="report-header">
+            <div class="report-logo">
+                <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#gradient)" stroke-width="3"/>
+                    <path d="M20 8V20L26 26" stroke="url(#gradient)" stroke-width="3" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#2563EB"/>
+                            <stop offset="100%" stop-color="#14B8A6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div>
+                    <h1>PhysioTrack AI</h1>
+                    <p>Session Report</p>
+                </div>
+            </div>
+            <div class="report-meta">
+                <div class="report-date">
+                    <span class="meta-label">Report Date:</span>
+                    <span class="meta-value">{{ session_data.timestamp if session_data.timestamp else 'N/A' }}</span>
+                </div>
+                <div class="report-id">
+                    <span class="meta-label">Session ID:</span>
+                    <span class="meta-value">#{{ session_data.session_id if session_data.session_id else 'N/A' }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Patient Information -->
+        <section class="report-section patient-info">
+            <h2 class="section-title">Patient Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">{{ current_user.full_name or current_user.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Username:</span>
+                    <span class="info-value">{{ current_user.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ current_user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Member Since:</span>
+                    <span class="info-value">{{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else 'N/A' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Session Summary -->
+        <section class="report-section session-summary">
+            <h2 class="section-title">Session Summary</h2>
+            <div class="summary-cards">
+                <div class="summary-card glass-card">
+                    <div class="summary-icon primary">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ session_data.exercise_name or 'N/A' }}</div>
+                        <div class="summary-label">Exercise</div>
+                    </div>
+                </div>
+                <div class="summary-card glass-card">
+                    <div class="summary-icon secondary">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ session_data.duration if session_data.duration else 0 }}s</div>
+                        <div class="summary-label">Duration</div>
+                    </div>
+                </div>
+                <div class="summary-card glass-card">
+                    <div class="summary-icon success">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ session_data.total_reps or 0 }}</div>
+                        <div class="summary-label">Total Reps</div>
+                    </div>
+                </div>
+                <div class="summary-card glass-card">
+                    <div class="summary-icon warning">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ session_data.target_reps or 0 }}</div>
+                        <div class="summary-label">Target Reps</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Metrics -->
+        <section class="report-section performance-metrics">
+            <h2 class="section-title">Performance Metrics</h2>
+            <div class="metrics-grid" data-total-reps="{{ session_data.total_reps or 0 }}" data-correct-reps="{{ session_data.correct_reps or 0 }}" data-incorrect-reps="{{ session_data.incorrect_reps or 0 }}" data-avg-symmetry="{{ session_data.average_symmetry_delta or 0 }}" data-max-symmetry="{{ session_data.max_symmetry_delta or 0 }}">
+                <div class="metric-row">
+                    <div class="metric-label">Correct Repetitions</div>
+                    <div class="metric-bar-container">
+                        <div class="metric-bar">
+                            <div class="metric-fill success" id="correctRepsBar"></div>
+                        </div>
+                        <div class="metric-value" id="correctRepsValue">{{ session_data.correct_reps or 0 }}</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Incorrect Repetitions</div>
+                    <div class="metric-bar-container">
+                        <div class="metric-bar">
+                            <div class="metric-fill danger" id="incorrectRepsBar"></div>
+                        </div>
+                        <div class="metric-value" id="incorrectRepsValue">{{ session_data.incorrect_reps or 0 }}</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Form Accuracy</div>
+                    <div class="metric-bar-container">
+                        <div class="metric-bar">
+                            <div class="metric-fill primary" id="formAccuracyBar"></div>
+                        </div>
+                        <div class="metric-value" id="formAccuracyValue">{{ ((session_data.correct_reps / session_data.total_reps * 100) if session_data.total_reps > 0 else 0)|round(1) if session_data.total_reps else 0 }}%</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Average Symmetry Delta</div>
+                    <div class="metric-bar-container">
+                        <div class="metric-bar">
+                            <div class="metric-fill warning" id="avgSymmetryBar"></div>
+                        </div>
+                        <div class="metric-value">{{ session_data.average_symmetry_delta|round(1) if session_data.average_symmetry_delta else 0 }}°</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Max Symmetry Delta</div>
+                    <div class="metric-bar-container">
+                        <div class="metric-bar">
+                            <div class="metric-fill danger" id="maxSymmetryBar"></div>
+                        </div>
+                        <div class="metric-value">{{ session_data.max_symmetry_delta|round(1) if session_data.max_symmetry_delta else 0 }}°</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Warning Analysis -->
+        <section class="report-section warning-analysis">
+            <h2 class="section-title">Form Warning Analysis</h2>
+            <div class="warning-stats">
+                <div class="warning-stat">
+                    <div class="warning-stat-icon minor">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="warning-stat-content">
+                        <div class="warning-stat-value">{{ session_data.warning_counts.minor if session_data.warning_counts else 0 }}</div>
+                        <div class="warning-stat-label">Minor Warnings</div>
+                    </div>
+                </div>
+                <div class="warning-stat">
+                    <div class="warning-stat-icon moderate">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="warning-stat-content">
+                        <div class="warning-stat-value">{{ session_data.warning_counts.moderate if session_data.warning_counts else 0 }}</div>
+                        <div class="warning-stat-label">Moderate Warnings</div>
+                    </div>
+                </div>
+                <div class="warning-stat">
+                    <div class="warning-stat-icon severe">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="warning-stat-content">
+                        <div class="warning-stat-value">{{ session_data.warning_counts.severe if session_data.warning_counts else 0 }}</div>
+                        <div class="warning-stat-label">Severe Warnings</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Recommendations -->
+        <section class="report-section ai-recommendations">
+            <h2 class="section-title">AI Recommendations</h2>
+            <div class="recommendations-list">
+                <div class="recommendation-item">
+                    <div class="recommendation-icon success">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Continue Current Form</div>
+                        <div class="recommendation-text">Your form accuracy is excellent. Maintain your current technique during future sessions.</div>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <div class="recommendation-icon info">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Focus on Symmetry</div>
+                        <div class="recommendation-text">Work on balancing left-right movements to improve overall form quality.</div>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <div class="recommendation-icon warning">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Reduce Movement Speed</div>
+                        <div class="recommendation-text">Slow down your repetitions to ensure proper form throughout each movement.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Therapist Notes -->
+        <section class="report-section therapist-notes">
+            <h2 class="section-title">Therapist Notes</h2>
+            <div class="notes-container">
+                <textarea class="notes-textarea" placeholder="Add notes for your therapist..." rows="4"></textarea>
+                <button class="btn btn-primary">Save Notes</button>
+            </div>
+        </section>
+
+        <!-- Disclaimer -->
+        <section class="report-section disclaimer">
+            <div class="disclaimer-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <div class="disclaimer-content">
+                    <h4>Medical Disclaimer</h4>
+                    <p>This report is generated by AI-powered computer vision analysis and should be used as a supplementary tool. It does not replace professional medical assessment. Always consult with your physiotherapist or healthcare provider for proper guidance and treatment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="report-section actions">
+            <div class="action-buttons">
+                <a href="{{ url_for('download_json') }}" class="btn btn-outline">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download JSON
+                </a>
+                <a href="{{ url_for('download_pdf') }}" class="btn btn-outline">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Download PDF
+                </a>
+                <button class="btn btn-primary" onclick="window.print()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 6 2 18 2 18 9"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <rect x="6" y="14" width="12" height="8"/>
+                    </svg>
+                    Print Report
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <style>
+        .report-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            background: var(--bg-primary);
+            min-height: 100vh;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: var(--spacing-2xl);
+            border-bottom: 2px solid var(--border-light);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .report-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .report-logo h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-bold);
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .report-logo p {
+            font-size: var(--font-size-sm);
+            color: var(--text-tertiary);
+            margin: 0;
+        }
+
+        .report-meta {
+            text-align: right;
+        }
+
+        .meta-label {
+            display: block;
+            font-size: var(--font-size-xs);
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .meta-value {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+        }
+
+        .report-section {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .section-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--spacing-lg);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--primary-500), var(--teal-500));
+            border-radius: var(--radius-sm);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .info-item {
+            padding: var(--spacing-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+        }
+
+        .info-label {
+            display: block;
+            font-size: var(--font-size-xs);
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .info-value {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .summary-card {
+            padding: var(--spacing-lg);
+            text-align: center;
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            margin: 0 auto var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .summary-icon.primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        }
+
+        .summary-icon.secondary {
+            background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+        }
+
+        .summary-icon.success {
+            background: linear-gradient(135deg, var(--success-500), var(--success-600));
+        }
+
+        .summary-icon.warning {
+            background: linear-gradient(135deg, var(--warning-500), var(--warning-600));
+        }
+
+        .summary-value {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .summary-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-tertiary);
+        }
+
+        .metrics-grid {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .metric-row {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+        }
+
+        .metric-label {
+            width: 200px;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+        }
+
+        .metric-bar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .metric-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow);
+        }
+
+        .metric-fill.success {
+            background: var(--success);
+        }
+
+        .metric-fill.danger {
+            background: var(--danger);
+        }
+
+        .metric-fill.primary {
+            background: var(--primary);
+        }
+
+        .metric-fill.warning {
+            background: var(--warning);
+        }
+
+        .metric-value {
+            width: 60px;
+            text-align: right;
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+        }
+
+        .warning-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .warning-stat {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+        }
+
+        .warning-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .warning-stat-icon.minor {
+            background: var(--warning);
+        }
+
+        .warning-stat-icon.moderate {
+            background: var(--danger);
+        }
+
+        .warning-stat-icon.severe {
+            background: var(--gray-800);
+        }
+
+        .warning-stat-value {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+        }
+
+        .warning-stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-tertiary);
+        }
+
+        .recommendations-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid;
+        }
+
+        .recommendation-item.success {
+            border-color: var(--success);
+        }
+
+        .recommendation-item.info {
+            border-color: var(--primary);
+        }
+
+        .recommendation-item.warning {
+            border-color: var(--warning);
+        }
+
+        .recommendation-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recommendation-item.success .recommendation-icon {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .recommendation-item.info .recommendation-icon {
+            background: var(--primary-100);
+            color: var(--primary-600);
+        }
+
+        .recommendation-item.warning .recommendation-icon {
+            background: var(--warning-100);
+            color: var(--warning-600);
+        }
+
+        .recommendation-title {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .recommendation-text {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            line-height: var(--leading-relaxed);
+        }
+
+        .notes-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .notes-textarea {
+            width: 100%;
+            padding: var(--spacing-md);
+            font-family: var(--font-sans);
+            font-size: var(--font-size-base);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            resize: vertical;
+            transition: border-color var(--transition-base);
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .disclaimer-box {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            background: var(--warning-50);
+            border: 1px solid var(--warning-200);
+            border-radius: var(--radius-lg);
+        }
+
+        .disclaimer-box svg {
+            color: var(--warning-600);
+            flex-shrink: 0;
+        }
+
+        .disclaimer-content h4 {
+            font-size: var(--font-size-base);
+            font-weight: var(--font-semibold);
+            color: var(--warning-700);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .disclaimer-content p {
+            font-size: var(--font-size-sm);
+            color: var(--warning-600);
+            margin: 0;
+            line-height: var(--leading-relaxed);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+            justify-content: center;
+        }
+
+        /* Print Styles */
+        @media print {
+            .report-container {
+                padding: 0;
+                background: white;
+            }
+
+            .action-buttons {
+                display: none;
+            }
+
+            .glass-card {
+                background: white;
+                box-shadow: none;
+                border: 1px solid var(--border-light);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .report-container {
+                padding: var(--spacing-xl) var(--spacing-md);
+            }
+
+            .report-header {
+                flex-direction: column;
+                gap: var(--spacing-lg);
+            }
+
+            .report-meta {
+                text-align: left;
+            }
+
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .metric-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-sm);
+            }
+
+            .metric-label {
+                width: 100%;
+            }
+
+            .metric-bar-container {
+                width: 100%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script>
+        // Set metric bar widths dynamically
+        document.addEventListener('DOMContentLoaded', function() {
+            const metricsGrid = document.querySelector('.metrics-grid');
+            const totalReps = parseFloat(metricsGrid.dataset.totalReps) || 0;
+            const correctReps = parseFloat(metricsGrid.dataset.correctReps) || 0;
+            const incorrectReps = parseFloat(metricsGrid.dataset.incorrectReps) || 0;
+            const avgSymmetry = parseFloat(metricsGrid.dataset.avgSymmetry) || 0;
+            const maxSymmetry = parseFloat(metricsGrid.dataset.maxSymmetry) || 0;
+
+            if (totalReps > 0) {
+                const correctPercent = (correctReps / totalReps) * 100;
+                const incorrectPercent = (incorrectReps / totalReps) * 100;
+                const formAccuracy = (correctReps / totalReps) * 100;
+
+                document.getElementById('correctRepsBar').style.width = correctPercent + '%';
+                document.getElementById('incorrectRepsBar').style.width = incorrectPercent + '%';
+                document.getElementById('formAccuracyBar').style.width = formAccuracy + '%';
+            }
+
+            if (avgSymmetry > 0) {
+                const avgSymmetryPercent = Math.min((avgSymmetry / 20) * 100, 100);
+                document.getElementById('avgSymmetryBar').style.width = avgSymmetryPercent + '%';
+            }
+
+            if (maxSymmetry > 0) {
+                const maxSymmetryPercent = Math.min((maxSymmetry / 30) * 100, 100);
+                document.getElementById('maxSymmetryBar').style.width = maxSymmetryPercent + '%';
+            }
+        });
+    </script>
+</body>
+</html>

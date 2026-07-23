@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise Session - PhysioTrack AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="exercise-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="btn-icon" aria-label="Back to dashboard">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <div class="exercise-info">
+                <h1 id="exerciseName">Squat</h1>
+                <span class="exercise-difficulty" id="exerciseDifficulty">Beginner</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="session-timer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span id="sessionTimer">00:00:00</span>
+            </div>
+            <div class="camera-status" id="cameraStatus">
+                <span class="status-dot online"></span>
+                <span>Camera Active</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn-icon" id="voiceToggle" aria-label="Toggle voice feedback">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+            </button>
+            <button class="btn btn-danger" id="endSessionBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                </svg>
+                End Session
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Exercise Area -->
+    <main class="exercise-main">
+        <div class="exercise-grid">
+            <!-- Left: Video Feed -->
+            <div class="video-section">
+                <div class="video-container glass-card">
+                    <div class="video-wrapper">
+                        <img id="videoFeed" alt="Video Feed" class="video-feed" style="display: none;">
+                        <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+                        <div id="cameraPlaceholder" class="camera-placeholder">
+                            <div class="placeholder-content">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                <p>Camera not started</p>
+                                <button id="startCameraBtn" class="btn btn-primary" 
+                                        data-exercise="{{ selected_exercise|default('squat') }}" 
+                                        data-target-reps="{{ target_reps|default(15) }}">Start Camera</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-overlay">
+                        <div class="pose-indicator" id="poseIndicator">
+                            <div class="indicator-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <span id="poseStatus">Click "Start Camera" to begin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercise Progress -->
+                <div class="progress-section glass-card">
+                    <div class="progress-header">
+                        <h3>Session Progress</h3>
+                        <div class="progress-stats">
+                            <span id="currentReps">0</span> / <span id="targetReps">15</span> reps
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Metrics Panel -->
+            <div class="metrics-section">
+                <!-- Rep Counter Card -->
+                <div class="metric-card glass-card primary">
+                    <div class="metric-header">
+                        <div class="metric-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div class="metric-label">Repetitions</div>
+                    </div>
+                    <div class="metric-value" id="repCounter">0</div>
+                    <div class="metric-subtitle">completed</div>
+                </div>
+
+                <!-- Exercise Phase Card -->
+                <div class="metric-card glass-card secondary">
+                    <div class="metric-header">
+                        <div class="metric-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                        </div>
+                        <div class="metric-label">Exercise Phase</div>
+                    </div>
+                    <div class="metric-value" id="exercisePhase">Ready</div>
+                    <div class="metric-subtitle">current position</div>
+                </div>
+
+                <!-- Joint Angles -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Joint Angles</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="angle-grid">
+                            <div class="angle-item">
+                                <div class="angle-label">Knee Angle</div>
+                                <div class="angle-value" id="kneeAngle">--°</div>
+                                <div class="angle-bar">
+                                    <div class="angle-fill" id="kneeAngleBar"></div>
+                                </div>
+                            </div>
+                            <div class="angle-item">
+                                <div class="angle-label">Hip Angle</div>
+                                <div class="angle-value" id="hipAngle">--°</div>
+                                <div class="angle-bar">
+                                    <div class="angle-fill" id="hipAngleBar"></div>
+                                </div>
+                            </div>
+                            <div class="angle-item">
+                                <div class="angle-label">Shoulder Angle</div>
+                                <div class="angle-value" id="shoulderAngle">--°</div>
+                                <div class="angle-bar">
+                                    <div class="angle-fill" id="shoulderAngleBar"></div>
+                                </div>
+                            </div>
+                            <div class="angle-item">
+                                <div class="angle-label">Back Inclination</div>
+                                <div class="angle-value" id="backInclination">--°</div>
+                                <div class="angle-bar">
+                                    <div class="angle-fill" id="backInclinationBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symmetry Analysis -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Symmetry Analysis</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="symmetry-display">
+                            <div class="symmetry-gauge">
+                                <svg width="120" height="120" viewBox="0 0 120 120" class="gauge-svg">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-light)" stroke-width="8"/>
+                                    <circle cx="60" cy="60" r="50"Fill="none" stroke="var(--primary)" stroke-width="8" 
+                                            stroke-dasharray="314" stroke-dashoffset="78" 
+                                            transform="rotate(-90 60 60)" class="gauge-fill" id="symmetryGauge"/>
+                                    <text x="60" y="65" text-anchor="middle" class="gauge-value" id="symmetryValue">--%</text>
+                                </svg>
+                            </div>
+                            <div class="symmetry-details">
+                                <div class="symmetry-item">
+                                    <span class="symmetry-label">Left Side</span>
+                                    <span class="symmetry-percent" id="leftSymmetry">--%</span>
+                                </div>
+                                <div class="symmetry-item">
+                                    <span class="symmetry-label">Right Side</span>
+                                    <span class="symmetry-percent" id="rightSymmetry">--%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Confidence -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">AI Confidence</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="confidence-display">
+                            <div class="confidence-value" id="aiConfidence">--%</div>
+                            <div class="confidence-label">Detection Accuracy</div>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom: AI Feedback Panel -->
+        <div class="feedback-section">
+            <div class="feedback-panel glass-card">
+                <div class="feedback-header">
+                    <div class="feedback-title">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        <span>AI Feedback</span>
+                    </div>
+                    <div class="posture-indicator" id="postureIndicator">
+                        <span class="indicator-dot" id="postureDot"></span>
+                        <span id="postureText">Analyzing...</span>
+                    </div>
+                </div>
+                <div class="feedback-content" id="feedbackContainer">
+                    <div class="feedback-card success">
+                        <div class="feedback-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div class="feedback-text">Position yourself in the camera frame to begin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* Exercise-specific styles */
+        .exercise-header {
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            padding: var(--spacing-md) var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .exercise-info h1 {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-bold);
+            margin: 0;
+        }
+
+        .exercise-difficulty {
+            font-size: var(--font-size-sm);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--success-100);
+            color: var(--success-600);
+            border-radius: var(--radius-full);
+            font-weight: var(--font-medium);
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xl);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .camera-status {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--success-50);
+            border-radius: var(--radius-lg);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            color: var(--success-600);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--success);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .exercise-main {
+            padding: var(--spacing-xl);
+            height: calc(100vh - 73px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--spacing-xl);
+            flex: 1;
+            min-height: 0;
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+       }
+
+        .video-container {
+            flex: 1;
+            min-height: 0;
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            position: relative;
+            background: var(--gray-900);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+        }
+
+        .placeholder-content {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .placeholder-content svg {
+            margin-bottom: var(--spacing-md);
+            color: var(--text-tertiary);
+        }
+
+        .placeholder-content p {
+            margin-bottom: var(--spacing-md);
+            font-size: var(--font-size-base);
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: var(--spacing-md);
+            left: var(--spacing-md);
+            right: var(--spacing-md);
+            display: flex;
+            justify-content: center;
+        }
+
+        .pose-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+        }
+
+        .indicator-icon {
+            color: var(--warning);
+        }
+
+        .progress-section {
+            padding: var(--spacing-xl);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .progress-header h3 {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-semibold);
+            margin: 0;
+        }
+
+        .progress-stats {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--teal-500));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-base);
+            width: 0%;
+        }
+
+        .metrics-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+            overflow-y: auto;
+        }
+
+        .metric-card {
+            padding: var(--spacing-xl);
+            text-align: center;
+        }
+
+        .metric-card.primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+        }
+
+        .metric-card.secondary {
+            background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+            color: white;
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .metric-icon {
+            opacity: 0.9;
+        }
+
+        .metric-label {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+            opacity: 0.9;
+        }
+
+        .metric-value {
+            font-size: var(--font-size-5xl);
+            font-weight: var(--font-extrabold);
+            line-height: 1;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .metric-subtitle {
+            font-size: var(--font-size-sm);
+            opacity: 0.8;
+        }
+
+        .angle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+
+        .angle-item {
+            text-align: center;
+        }
+
+        .angle-label {
+            font-size: var(--font-size-xs);
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .angle-value {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .angle-bar {
+            height: 4px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .angle-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--teal-500));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-base);
+            width: 0%;
+        }
+
+        .symmetry-display {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xl);
+        }
+
+        .symmetry-gauge {
+            flex-shrink: 0;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+
+        .gauge-value {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-bold);
+            fill: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .symmetry-details {
+            flex: 1;
+        }
+
+        .symmetry-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .symmetry-item:last-child {
+            border-bottom: none;
+        }
+
+        .symmetry-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .symmetry-percent {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .confidence-display {
+            text-align: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .confidence-value {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-extrabold);
+            color: var(--primary);
+        }
+
+        .confidence-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--teal-500));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-base);
+            width: 0%;
+        }
+
+        .feedback-section {
+            margin-top: var(--spacing-xl);
+        }
+
+        .feedback-panel {
+            padding: var(--spacing-xl);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .feedback-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-semibold);
+        }
+
+        .posture-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-medium);
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-400);
+        }
+
+        .indicator-dot.good {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .indicator-dot.warning {
+            background: var(--warning);
+            box-shadow: 0 0 10px var(--warning);
+        }
+
+        .indicator-dot.bad {
+            background: var(--danger);
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        .feedback-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .feedback-card {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .feedback-card.success {
+            background: var(--success-50);
+            border-left: 4px solid var(--success-500);
+        }
+
+        .feedback-card.warning {
+            background: var(--warning-50);
+            border-left: 4px solid var(--warning-500);
+        }
+
+        .feedback-card.error {
+            background: var(--danger-50);
+            border-left: 4px solid var(--danger-500);
+        }
+
+        .feedback-card.info {
+            background: var(--primary-50);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .feedback-icon {
+            flex-shrink: 0;
+        }
+
+        .feedback-card.success .feedback-icon {
+            color: var(--success-600);
+        }
+
+        .feedback-card.warning .feedback-icon {
+            color: var(--warning-600);
+        }
+
+        .feedback-card.error .feedback-icon {
+            color: var(--danger-600);
+        }
+
+        .feedback-card.info .feedback-icon {
+            color: var(--primary-600);
+        }
+
+        .feedback-text {
+            font-size: var(--font-size-sm);
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .exercise-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-section {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+
+            .exercise-main {
+                height: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .exercise-header {
+                padding: var(--spacing-md);
+            }
+
+            .header-center {
+                display: none;
+            }
+
+            .exercise-info h1 {
+                font-size: var(--font-size-base);
+            }
+
+            .exercise-main {
+                padding: var(--spacing-md);
+            }
+
+            .exercise-grid {
+                gap: var(--spacing-md);
+            }
+
+            .angle-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .symmetry-display {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <script>
+        // Start video feed
+        const videoFeed = document.getElementById('videoFeed');
+        const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        
+        // Get exercise type and target reps from button data attributes
+        const exerciseType = startCameraBtn.getAttribute('data-exercise') || 'squat';
+        const targetReps = parseInt(startCameraBtn.getAttribute('data-target-reps')) || 15;
+        
+        // Update exercise title and difficulty
+        const exerciseTitle = document.getElementById('exerciseName');
+        const exerciseDifficulty = document.getElementById('exerciseDifficulty');
+        
+        if (exerciseType && exerciseTitle && exerciseDifficulty) {
+            // Try to get exercise info from server or use default
+            fetch(`/api/exercise/${exerciseType}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.display_name) {
+                        exerciseTitle.textContent = data.display_name;
+                    }
+                    if (data.difficulty) {
+                        exerciseDifficulty.textContent = data.difficulty.charAt(0).toUpperCase() + data.difficulty.slice(1);
+                    }
+                })
+                .catch(err => {
+                    console.log('Could not fetch exercise info, using defaults');
+                    exerciseTitle.textContent = exerciseType.charAt(0).toUpperCase() + exerciseType.slice(1).replace('_', ' ');
+                });
+        }
+        
+        // Auto-detect and start camera
+        function startCamera() {
+            document.getElementById('poseStatus').textContent = 'Starting camera...';
+            startCameraBtn.disabled = true;
+            startCameraBtn.textContent = 'Starting...';
+            
+            videoFeed.src = `/video_feed?exercise=${exerciseType}&target_reps=${targetReps}`;
+            
+            videoFeed.onload = function() {
+                console.log('Video feed loaded');
+                cameraPlaceholder.style.display = 'none';
+                videoFeed.style.display = 'block';
+                document.getElementById('poseStatus').textContent = 'Camera active';
+                document.getElementById('poseIndicator').style.background = 'var(--success-100)';
+            };
+            
+            videoFeed.onerror = function() {
+                console.error('Video feed error');
+                document.getElementById('poseStatus').textContent = 'No camera - running without video';
+                document.getElementById('poseIndicator').style.background = 'var(--warning-100)';
+                cameraPlaceholder.innerHTML = `
+                    <div class="placeholder-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <p>No camera detected</p>
+                        <p style="font-size: 14px; color: var(--text-secondary);">Running in simulation mode</p>
+                        <button id="retryCameraBtn" class="btn btn-outline btn-sm">Retry Camera</button>
+                    </div>
+                `;
+                
+                // Add retry button functionality
+                document.getElementById('retryCameraBtn').addEventListener('click', function() {
+                    cameraPlaceholder.innerHTML = `
+                        <div class="placeholder-content">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <p>Camera not started</p>
+                            <button id="startCameraBtn" class="btn btn-primary" 
+                                    data-exercise="${exerciseType}" 
+                                    data-target-reps="${targetReps}">Start Camera</button>
+                        </div>
+                    `;
+                    // Re-attach event listener
+                    document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+                });
+            };
+        }
+        
+        // Auto-start camera on page load
+        window.addEventListener('load', function() {
+            setTimeout(startCamera, 500); // Small delay to ensure page is ready
+        });
+        
+        // Manual start button (if user wants to retry)
+        startCameraBtn.addEventListener('click', startCamera);
+
+        // Session Timer
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            document.getElementById('sessionTimer').textContent = 
+                `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+
+        // Voice Toggle
+        const voiceToggle = document.getElementById('voiceToggle');
+        let voiceEnabled = true;
+        voiceToggle.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            voiceToggle.style.opacity = voiceEnabled ? '1' : '0.5';
+            // Send toggle to server
+            fetch('/toggle_voice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: voiceEnabled })
+            });
+        });
+
+        // End Session
+        document.getElementById('endSessionBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to end this session?')) {
+                window.location.href = '/end_session';
+            }
+        });
+
+        // Update metrics (placeholder - would connect to real-time status)
+        function updateMetrics(data) {
+            if (data.rep_count !== undefined) {
+                document.getElementById('repCounter').textContent = data.rep_count;
+                document.getElementById('currentReps').textContent = data.rep_count;
+                const progress = (data.rep_count / 15) * 100;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+            }
+            if (data.state) {
+                document.getElementById('exercisePhase').textContent = data.state;
+            }
+            if (data.symmetry_delta !== undefined) {
+                const symmetry = Math.max(0, 100 - data.symmetry_delta);
+                document.getElementById('symmetryValue').textContent = `${Math.round(symmetry)}%`;
+                const gaugeOffset = 314 - (314 * symmetry / 100);
+                document.getElementById('symmetryGauge').setAttribute('stroke-dashoffset', gaugeOffset);
+            }
+        }
+
+        // Poll for status updates
+        setInterval(() => {
+            fetch('/status')
+                .then(res => res.json())
+                .then(data => updateMetrics(data))
+                .catch(err => console.error('Status fetch error:', err));
+        }, 500);
+    </script>
+</body>
+</html>

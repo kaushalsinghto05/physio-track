@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - PhysioTrack AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#gradient)" stroke-width="3"/>
+                    <path d="M20 8V20L26 26" stroke="url(#gradient)" stroke-width="3" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#2563EB"/>
+                            <stop offset="100%" stop-color="#14B8A6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>PhysioTrack AI</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('index') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Start Session
+            </a>
+            <a href="{{ url_for('library') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Exercise Library
+            </a>
+            <a href="{{ url_for('analytics') }}" class="sidebar-nav-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+                Analytics
+            </a>
+            <a href="{{ url_for('end_session') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Reports
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="{{ url_for('auth.profile') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                Profile
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="btn-icon" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <h1 class="page-title">Analytics</h1>
+            </div>
+            <div class="top-bar-right">
+                <select class="form-control form-control-sm" id="timeRange">
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                </select>
+                <button class="btn-icon" id="themeToggle" aria-label="Toggle dark mode">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <span>{{ current_user.username[0]|upper }}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Analytics Content -->
+        <main class="analytics-content">
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div class="stat-trend positive">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                <polyline points="17 6 23 6 23 12"/>
+                            </svg>
+                            <span>+15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ current_user.get_total_sessions() }}</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+
+                <div class="stat-card glass-card">
+                    <div class="stat-header">
+                        <div class="stat-icon secondary">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                        </div>
+                        <div class="stat-trend positive">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                <polyline points="17 6 23 6 23 12"/>
+                            </svg>
+                            <span>+22%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ current_user.get_total_reps() }}</div>
+                    <div class="stat-label">Total Repetitions</div>
+                </div>
+
+                <div class="stat-card glass-card">
+                    <div class="stat-header">
+                        <div class="stat-icon success">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-trend positive">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                <polyline points="17 6 23 6 23 12"/>
+                            </svg>
+                            <span>+8%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value">94%</div>
+                    <div class="stat-label">Form Accuracy</div>
+                </div>
+
+                <div class="stat-card glass-card">
+                    <div class="stat-header">
+                        <div class="stat-icon warning">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="stat-trend neutral">
+                            <span>--</span>
+                        </div>
+                    </div>
+                    <div class="stat-value">45 min</div>
+                    <div class="stat-label">Avg Session Duration</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Weekly Progress Chart -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Weekly Progress</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color primary"></span>
+                                Reps
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color secondary"></span>
+                                Form Score
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="weeklyProgressChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Exercise Distribution -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Exercise Distribution</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="exerciseDistributionChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Form Accuracy Trend -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Form Accuracy Trend</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="formAccuracyChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Symmetry Analysis -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Symmetry Analysis</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="symmetryChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Stats Table -->
+            <div class="card glass-card">
+                <div class="card-header">
+                    <h3 class="card-title">Session Details</h3>
+                    <button class="btn btn-sm btn-outline">Export CSV</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Exercise</th>
+                                    <th>Reps</th>
+                                    <th>Duration</th>
+                                    <th>Form Score</th>
+                                    <th>Symmetry</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in current_user.sessions[:10] %}
+                                <tr>
+                                    <td>{{ session.created_at.strftime('%b %d, %Y') if session.created_at else 'N/A' }}</td>
+                                    <td>{{ session.exercise_name }}</td>
+                                    <td>{{ session.total_reps }}</td>
+                                    <td>{{ session.get_duration_minutes()|round(1) if session.duration else 0 }} min</td>
+                                    <td>
+                                        <span class="score-badge {{ 'high' if session.total_reps > 10 else 'medium' }}">
+                                            {{ ((session.total_reps / session.target_reps * 100) if session.target_reps > 0 else 0)|round(0) }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ session.average_symmetry_delta|round(1) if session.average_symmetry_delta else 0 }}°</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .analytics-content {
+            padding: var(--spacing-2xl);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-color.primary {
+            background: var(--primary);
+        }
+
+        .legend-color.secondary {
+            background: var(--teal);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .data-table th {
+            font-weight: var(--font-semibold);
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-semibold);
+        }
+
+        .score-badge.high {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .score-badge.medium {
+            background: var(--warning-100);
+            color: var(--warning-600);
+        }
+
+        .score-badge.low {
+            background: var(--danger-100);
+            color: var(--danger-600);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-legend {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        let isDark = false;
+
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        });
+
+        // Chart.js Configuration
+        Chart.defaults.font.family = 'Inter';
+        Chart.defaults.color = '#64748b';
+
+        // Weekly Progress Chart
+        const weeklyProgressCtx = document.getElementById('weeklyProgressChart').getContext('2d');
+        new Chart(weeklyProgressCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Reps',
+                    data: [45, 52, 38, 65, 48, 72, 55],
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Form Score',
+                    data: [85, 88, 82, 92, 87, 95, 90],
+                    borderColor: '#14B8A6',
+                    backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Exercise Distribution Chart
+        const exerciseDistributionCtx = document.getElementById('exerciseDistributionChart').getContext('2d');
+        new Chart(exerciseDistributionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Squat', 'Shoulder Raise', 'Leg Lift', 'Lunge', 'Pushup', 'Plank'],
+                datasets: [{
+                    data: [35, 20, 15, 12, 10, 8],
+                    backgroundColor: [
+                        '#2563EB',
+                        '#14B8A6',
+                        '#22C55E',
+                        '#F59E0B',
+                        '#EF4444',
+                        '#8B5CF6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Form Accuracy Chart
+        const formAccuracyCtx = document.getElementById('formAccuracyChart').getContext('2d');
+        new Chart(formAccuracyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Form Accuracy',
+                    data: [82, 85, 88, 94],
+                    backgroundColor: '#2563EB',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // Symmetry Chart
+        const symmetryCtx = document.getElementById('symmetryChart').getContext('2d');
+        new Chart(symmetryCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Knee', 'Hip', 'Shoulder', 'Elbow', 'Ankle', 'Wrist'],
+                datasets: [{
+                    label: 'Left Side',
+                    data: [85, 90, 88, 92, 87, 90],
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    fill: true
+                }, {
+                    label: 'Right Side',
+                    data: [88, 85, 90, 88, 90, 87],
+                    borderColor: '#14B8A6',
+                    backgroundColor: 'rgba(20, 184, 166, 0.2)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
